@@ -138,10 +138,21 @@
         <input type="text" name="customer_name" id="customer_name" required>
 
         <label for="mobile">📞 Mobile Number</label>
-        <input type="tel" name="mobile" id="mobile" required>
+       <input
+    type="tel"
+    name="mobile"
+    id="mobile"
+    placeholder="Enter 10 Digit Mobile Number"
+    maxlength="10"
+    pattern="[6-9][0-9]{9}"
+    oninput="this.setCustomValidity(''); this.value=this.value.replace(/[^0-9]/g,'').slice(0,10)"
+    oninvalid="this.setCustomValidity('Please enter a valid 10-digit mobile number')"
+    required>
 
         <label for="address">📍 Delivery Address</label>
         <textarea name="address" id="address" required></textarea>
+          required>
+        
 
         <label for="payment_method">💳 Payment Method</label>
         <select name="payment_method" id="payment_method" required>
@@ -150,6 +161,7 @@
             <option value="Credit Card">Credit Card</option>
             <option value="Debit Card">Debit Card</option>
             <option value="Net Banking">Net Banking</option>
+            
         </select>
 
         <input type="hidden" name="total_amount" id="totalAmount" value="0">
