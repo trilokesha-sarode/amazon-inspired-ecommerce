@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Amazon Clone – Sign In</title>
+    <style>
+        /* ===== RESET & BASE ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        body {
+            background: #eaeded;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* ===== MAIN CONTAINER ===== */
+        .login-container {
+            background: white;
+            max-width: 420px;
+            width: 100%;
+            padding: 35px 35px 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        /* ===== LOGO ===== */
+        .logo {
+            text-align: center;
+            font-size: 32px;
+            font-weight: bold;
+            color: #ff9900;
+            margin-bottom: 10px;
+        }
+        .logo span {
+            color: #131921;
+        }
+
+        /* ===== PANEL TOGGLER (Tabs) ===== */
+        .tab-bar {
+            display: flex;
+            gap: 0;
+            margin-bottom: 25px;
+            border-bottom: 2px solid #e7e7e7;
+        }
+        .tab-btn {
+            flex: 1;
+            padding: 12px 0;
+            background: transparent;
+            border: none;
+            font-size: 16px;
+            font-weight: 600;
+            color: #555;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+            margin-bottom: -2px;
+        }
+        .tab-btn:hover {
+            color: #111;
+        }
+        .tab-btn.active {
+            color: #ff9900;
+            border-bottom-color: #ff9900;
+        }
+
+        /* ===== FORM PANELS ===== */
+        .panel {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+        .panel.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            0% {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .panel h2 {
+            font-size: 24px;
+            font-weight: 400;
+            margin-bottom: 18px;
+            color: #111;
+        }
+
+        .panel p.sub {
+            color: #555;
+            font-size: 14px;
+            margin-bottom: 18px;
+        }
+
+        /* ===== FORM ELEMENTS ===== */
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 4px;
+            color: #111;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #a6a6a6;
+            border-radius: 4px;
+            font-size: 15px;
+            background: #fff;
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+
+        .form-group input:focus {
+            border-color: #e77600;
+            box-shadow: 0 0 4px 0 #e77600;
+            outline: none;
+        }
+
+        .form-group .hint {
+            font-size: 12px;
+            color: #777;
+            margin-top: 4px;
+        }
+
+        /* ===== BUTTONS ===== */
+        .btn-primary {
+            width: 100%;
+            padding: 12px 0;
+            background: #ffd814;
+            border: none;
+            border-radius: 20px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-top: 6px;
+        }
+        .btn-primary:hover {
+            background: #f7ca00;
+        }
+
+        .btn-secondary {
+            width: 100%;
+            padding: 12px 0;
+            background: #f0f0f0;
+            border: 1px solid #a6a6a6;
+            border-radius: 20px;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-top: 6px;
+        }
+        .btn-secondary:hover {
+            background: #e3e3e3;
+        }
+
+        /* ===== MESSAGES ===== */
+        .msg {
+            padding: 10px 12px;
+            border-radius: 6px;
+            font-size: 14px;
+            margin-top: 12px;
+            display: none;
+        }
+        .msg.error {
+            display: block;
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .msg.success {
+            display: block;
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .msg.info {
+            display: block;
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        /* ===== LINKS ===== */
+        .switch-link {
+            text-align: center;
+            margin-top: 16px;
+            font-size: 14px;
+            color: #555;
+        }
+        .switch-link a {
+            color: #0066c0;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        .switch-link a:hover {
+            text-decoration: underline;
+            color: #c45500;
+        }
+
+        /* ===== DIVIDER ===== */
+        .divider {
+            margin: 18px 0 16px;
+            border-top: 1px solid #ddd;
+            position: relative;
+        }
+        .divider span {
+            background: white;
+            padding: 0 10px;
+            position: relative;
+            top: -11px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 13px;
+            color: #767676;
+            display: inline-block;
+        }
+
+        /* ===== FOOTER ===== */
+        .footer-text {
+            text-align: center;
+            margin-top: 18px;
+            font-size: 12px;
+            color: #888;
+        }
+        .footer-text a {
+            color: #0066c0;
+            text-decoration: none;
+        }
+        .footer-text a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="login-container">
+
+        <!-- ===== LOGO ===== -->
+        <div class="logo">amazon<span>.in</span></div>
+
+        <!-- ===== TAB BAR ===== -->
+        <div class="tab-bar">
+            <button class="tab-btn active" data-panel="panel-signin" onclick="switchPanel('panel-signin')">Sign In</button>
+            <button class="tab-btn" data-panel="panel-signup" onclick="switchPanel('panel-signup')">Register</button>
+            <button class="tab-btn" data-panel="panel-forgot" onclick="switchPanel('panel-forgot')">Forgot</button>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- PANEL 1: SIGN IN -->
+        <!-- ========================================================= -->
+        <div id="panel-signin" class="panel active">
+            <h2>Sign in</h2>
+
+            <form action="/login" method="POST">
+                {% if error %}
+<script>
+    alert("Wrong Email ID or Password!");
+</script>
+{% endif %}
+                <div class="form-group">
+                    <label for="login-email">Email</label>
+                    <input type="email" name="email" id="login-email" placeholder="Enter your email" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="login-password">Password</label>
+                    <input type="password" name="password" id="login-password" placeholder="Enter your password" required>
+                </div>
+
+                <div id="login-msg" class="msg"></div>
+
+                <button type="submit" class="btn-primary">Sign In</button>
+            </form>
+
+            <div class="switch-link">
+                New to Amazon? <a onclick="switchPanel('panel-signup')">Create account</a>
+            </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- PANEL 2: REGISTER / SIGN UP -->
+        <!-- ========================================================= -->
+        <div id="panel-signup" class="panel">
+            <h2>Create account</h2>
+            <p class="sub">Register with your email and password.</p>
+
+            <form action="/register" method="POST">
+                <div class="form-group">
+                    <label for="reg-name">Full name</label>
+                    <input type="text" name="name" id="reg-name" placeholder="Enter your full name" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="reg-email">Email</label>
+                    <input type="email" name="email" id="reg-email" placeholder="Enter your email" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="reg-password">Password</label>
+                    <input type="password" name="password" id="reg-password" placeholder="At least 6 characters" required minlength="6">
+                    <div class="hint">Must be at least 6 characters.</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="reg-confirm">Confirm password</label>
+                    <input type="password" id="reg-confirm" placeholder="Re-enter password" required />
+                </div>
+
+                <div id="reg-msg" class="msg"></div>
+
+                <button type="submit" class="btn-primary">Create Account</button>
+            </form>
+
+            <div class="switch-link">
+                Already have an account? <a onclick="switchPanel('panel-signin')">Sign in</a>
+            </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- PANEL 3: FORGOT PASSWORD -->
+        <!-- ========================================================= -->
+        <div id="panel-forgot" class="panel">
+            <h2>Forgot password</h2>
+            <p class="sub">Enter your email address and we'll send you a password reset link.</p>
+
+            <form onsubmit="handleForgot(event)">
+                <div class="form-group">
+                    <label for="forgot-email">Email address</label>
+                    <input type="email" id="forgot-email" placeholder="Enter your email" required />
+                </div>
+
+                <div id="forgot-msg" class="msg"></div>
+
+                <button type="submit" class="btn-primary">Send reset link</button>
+            </form>
+
+            <div class="switch-link">
+                Remember your password? <a onclick="switchPanel('panel-signin')">Sign in</a>
+            </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- FOOTER -->
+        <!-- ========================================================= -->
+        <div class="footer-text">
+            By continuing, you agree to our
+            <a href="#">Conditions of Use</a> and
+            <a href="#">Privacy Notice</a>.
+        </div>
+
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- JAVASCRIPT -->
+    <!-- ========================================================= -->
+    <script>
+
+        // =============================================
+        // PANEL SWITCH
+        // =============================================
+
+        function switchPanel(panelId) {
+            document.querySelectorAll(".panel").forEach(function(panel) {
+                panel.classList.remove("active");
+            });
+
+            document.getElementById(panelId).classList.add("active");
+
+            document.querySelectorAll(".tab-btn").forEach(function(btn) {
+                btn.classList.remove("active");
+                if (btn.dataset.panel === panelId) {
+                    btn.classList.add("active");
+                }
+            });
+
+            // Clear previous messages when switching panels
+            document.querySelectorAll(".msg").forEach(function(msg) {
+                msg.className = "msg";
+                msg.innerHTML = "";
+            });
+        }
+
+        // =============================================
+        // FORGOT PASSWORD (simplified, no email check)
+        // =============================================
+
+        function handleForgot(e) {
+            e.preventDefault();
+
+            let email = document.getElementById("forgot-email").value.trim();
+            let msg = document.getElementById("forgot-msg");
+
+            msg.className = "msg";
+
+            if (!email) {
+                msg.className = "msg error";
+                msg.innerHTML = "❌ Please enter your email address.";
+                return;
+            }
+
+            // Demo: always send a reset link (no validation)
+            msg.className = "msg success";
+            msg.innerHTML = "✅ Password reset link sent to " + email + ". Please check your inbox.";
+
+            // Clear the field
+            document.getElementById("forgot-email").value = "";
+
+            // Switch to sign-in after a delay
+            setTimeout(function() {
+                switchPanel("panel-signin");
+            }, 2000);
+        }
+
+       
+        
+
+    </script>
+</body>
+</html>

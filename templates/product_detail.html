@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Details - Amazon</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='amazon.css') }}">
+
+    <style>
+        body{
+            margin:0;
+            background:#eaeded;
+            font-family:Arial,Helvetica,sans-serif;
+        }
+
+        .product-detail{
+            max-width:1000px;
+            margin:40px auto;
+            background:#fff;
+            padding:30px;
+            border-radius:10px;
+            display:flex;
+            gap:40px;
+            box-shadow:0 2px 10px rgba(0,0,0,.15);
+            flex-wrap:wrap;
+        }
+
+        .product-image{
+            flex:1;
+            min-width:300px;
+            text-align:center;
+        }
+
+        .product-image img{
+            width:100%;
+            max-width:350px;
+            object-fit:contain;
+        }
+
+        .product-info{
+            flex:2;
+            min-width:300px;
+        }
+
+        .product-info h1{
+            margin:0;
+            font-size:32px;
+        }
+
+        .price{
+            color:#B12704;
+            font-size:34px;
+            font-weight:bold;
+            margin:20px 0;
+        }
+
+        .category{
+            color:#555;
+            font-size:17px;
+        }
+
+        .stock{
+            color:green;
+            font-size:18px;
+            font-weight:bold;
+            margin-top:15px;
+        }
+
+        .description{
+            margin-top:20px;
+            line-height:1.8;
+        }
+
+        .qty{
+            margin-top:25px;
+        }
+
+        .qty input{
+            width:70px;
+            padding:8px;
+            font-size:18px;
+            text-align:center;
+        }
+
+        button{
+            padding:14px 35px;
+            border:none;
+            border-radius:8px;
+            cursor:pointer;
+            font-size:18px;
+            margin-top:20px;
+            margin-right:10px;
+            font-weight:bold;
+        }
+
+        .cart-btn{
+            background:#FFD814;
+        }
+
+        .buy-btn{
+            background:#FFA41C;
+        }
+
+        button:hover{
+            opacity:.9;
+        }
+
+        .back{
+            display:inline-block;
+            margin-top:25px;
+            color:#0066c0;
+            text-decoration:none;
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="navbar">
+    <div class="logo">amazon.in</div>
+
+    <nav>
+        <a href="/">Home</a>
+        <a href="/cart">Cart 🛒 <span id="cart-count">0</span></a>
+        <a href="/orders">My Orders</a>
+        <a href="/logout" style="color:#ff9900;font-weight:bold;">Logout</a>
+    </nav>
+</header>
+
+<div class="product-detail">
+
+    <div class="product-image">
+        <img src="{{ url_for('static', filename='images/' + product[6]) }}">
+    </div>
+
+    <div class="product-info">
+
+        <h1>{{ product[1] }}</h1>
+
+        <div class="category">
+            Category : {{ product[4] }}
+        </div>
+
+        <div class="price">
+            ₹{{ product[2] }}
+        </div>
+
+        <div class="stock">
+            In Stock ({{ product[3] }})
+        </div>
+
+        <div class="description">
+            {{ product[5] }}
+        </div>
+
+        <div class="qty">
+            Quantity :
+            <input type="number"
+                   id="qty"
+                   min="1"
+                   max="{{ product[3] }}"
+                   value="1">
+        </div>
+
+        <button class="cart-btn" onclick="addToCart()">
+            🛒 Add To Cart
+        </button>
+
+        <button class="buy-btn" onclick="buyNow()">
+            Buy Now
+        </button>
+
+        <br>
+
+        <a href="/" class="back">
+            ← Continue Shopping
+        </a>
+
+    </div>
+
+</div>
+
+<script>
+
+function updateCartCount(){
+    let cart=JSON.parse(localStorage.getItem("cart"))||[];
+    document.getElementById("cart-count").innerHTML=cart.length;
+}
+
+updateCartCount();
+
+// ✅ Updated addToCart with stock & image storage, plus stock validation
+function addToCart(){
+    let stock = {{ product[3] }};          // Admin ची stock
+    let qty = parseInt(document.getElementById("qty").value);
+
+    // ✅ Stock validation
+    if(stock <= 0){
+        alert("❌ Product is Out of Stock.");
+        return;
+    }
+    if(qty > stock){
+        alert("❌ Only " + stock + " item(s) available.");
+        return;
+    }
+
+    let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+    let existing = cart.find(item => item.id == {{ product[0] }});
+
+    let currentQty = existing ? existing.qty : 0;
+    if(currentQty + qty > stock){
+        alert("❌ Only " + stock + " item(s) available in stock.");
+        return;
+    }
+
+    if(existing){
+        existing.qty += qty;
+        existing.stock = stock;          // ✅ stock refresh
+        existing.image = "{{ product[6] }}"; // image refresh (optional)
+    } else {
+        cart.push({
+            id: {{ product[0] }},
+            name: "{{ product[1] }}",
+            price: {{ product[2] }},
+            qty: qty,
+            stock: stock,                // ✅ stock store
+            image: "{{ product[6] }}"    // ✅ image store
+        });
+    }
+
+    localStorage.setItem("cart", JSON.stringify(cart));
+
+    updateCartCount();
+
+    alert("✅ Added to Cart");
+}
+
+function buyNow(){
+    // addToCart हे आधीच stock check करते, त्यामुळे सुरक्षित
+    addToCart();
+    window.location = "/checkout";
+}
+
+</script>
+
+</body>
+</html>

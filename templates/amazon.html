@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Amazon Clone</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='amazon.css') }}">
+</head>
+<body>
+
+<!-- ================= FLASH MESSAGES (NEW) ================= -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}
+    {% for category, message in messages %}
+        <script>
+            alert("{{ message }}");
+        </script>
+    {% endfor %}
+{% endif %}
+{% endwith %}
+
+<!-- ================= NAVBAR ================= -->
+<header class="navbar">
+
+    <div class="logo">amazon.in</div>
+
+    <!-- 🔍 Search Bar – form मध्ये -->
+    <form class="search-box" action="/" method="GET">
+        <input type="text" name="q" placeholder="Search by category or product name" value="{{ request.args.get('q', '') }}">
+        <button type="submit">Search</button>
+    </form>
+
+    <nav>
+        <a href="/">Home</a>
+        <a href="/account">Account</a>    <!-- ✅ Account Link -->
+        <a href="/orders">Orders</a>      <!-- ✅ Orders Link -->
+        <a href="/cart">Cart 🛒 <span id="cart-count">0</span></a>
+        <a href="#" onclick="logoutUser()" style="color:#ff9900;font-weight:bold;">Logout</a>
+    </nav>
+
+</header>
+
+<!-- ================= HERO ================= -->
+<section class="hero">
+    <h1>Welcome to Amazon</h1>
+    <p>Discover amazing deals every day.</p>
+    <button>Shop Now</button>
+</section>
+
+<!-- ================= PRODUCTS ================= -->
+<section class="products">
+
+    {% if products %}
+        {% for p in products %}
+        <div class="card">
+            <!-- ✅ इथे image ला link जोडली -->
+            <a href="/product/{{ p[0] }}">
+                <img src="{{ url_for('static', filename='images/' + p[6]) }}" alt="{{ p[1] }}">
+            </a>
+            <h3>{{ p[1] }}</h3>
+            <p>₹{{ p[2] }}</p>
+            <button
+                data-id="{{ p[0] }}"
+                data-name="{{ p[1] }}"
+                data-price="{{ p[2] }}"
+                data-image="{{ p[6] }}"
+                data-stock="{{ p[3] }}"
+                onclick="addToCart(this)">
+                Add To Cart
+            </button>
+        </div>
+        {% endfor %}
+    {% else %}
+        <p style="grid-column:1/-1; text-align:center; font-size:1.2rem; color:#555;">
+            😕 No products found for "<strong>{{ request.args.get('q', '') }}</strong>"
+        </p>
+    {% endif %}
+
+</section>
+
+<!-- ================= FOOTER ================= -->
+<footer><p>© Created By Mr.Trilokesh Sarode</p></footer>
+
+<!-- ================= JAVASCRIPT ================= -->
+<script>
+function logoutUser(){
+    localStorage.removeItem("cart");
+    window.location.href = "/logout";
+}
+
+function updateCartCount(){
+    let cart = JSON.parse(localStorage.getItem("cart")) || [];
+    document.getElementById("cart-count").innerHTML = cart.length;
+}
+updateCartCount();
+
+function addToCart(button){
+    let cart = JSON.parse(localStorage.getItem("cart")) || [];
+    const id = button.dataset.id;
+    const stock = Number(button.dataset.stock);
+    const index = cart.findIndex(item => item.id == id);
+    if(index != -1){
+        if(cart[index].qty >= stock){
+            alert("Only " + stock + " items available.");
+            return;
+        }
+        cart[index].qty++;
+        alert("Quantity Updated");
+    }else{
+        cart.push({
+            id: id,
+            name: button.dataset.name,
+            price: Number(button.dataset.price),
+            image: button.dataset.image,
+            qty: 1,
+            stock: stock
+        });
+        alert("Product Added To Cart");
+    }
+    localStorage.setItem("cart", JSON.stringify(cart));
+    updateCartCount();
+}
+</script>
+
+</body>
+</html>

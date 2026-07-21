@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Placed - Amazon</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='amazon.css') }}">
+    <style>
+        .success-container {
+            max-width: 600px;
+            margin: 50px auto;
+            background: white;
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+            text-align: center;
+        }
+        .success-icon {
+            font-size: 72px;
+            color: #28a745;
+            margin-bottom: 10px;
+        }
+        .success-container h1 {
+            color: #28a745;
+            font-size: 32px;
+            margin: 10px 0;
+        }
+        .success-container .sub-text {
+            color: #666;
+            font-size: 16px;
+            margin-bottom: 25px;
+        }
+        .order-details {
+            background: #f9f9f9;
+            border-radius: 12px;
+            padding: 20px 25px;
+            text-align: left;
+            margin: 20px 0;
+        }
+        .order-details .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .order-details .detail-row:last-child {
+            border-bottom: none;
+        }
+        .order-details .label {
+            font-weight: bold;
+            color: #333;
+        }
+        .order-details .value {
+            color: #555;
+            text-align: right;
+        }
+        .order-details .value.total {
+            font-size: 20px;
+            font-weight: bold;
+            color: #B12704;
+        }
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 25px;
+        }
+        .btn-group a {
+            padding: 12px 30px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: background 0.2s;
+            display: inline-block;
+        }
+        .btn-primary {
+            background: #ff9900;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #e68a00;
+        }
+        .btn-outline {
+            background: transparent;
+            color: #0066c0;
+            border: 2px solid #0066c0;
+        }
+        .btn-outline:hover {
+            background: #0066c0;
+            color: white;
+        }
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+        .btn-success:hover {
+            background: #218838;
+        }
+        .order-id-badge {
+            display: inline-block;
+            background: #232f3e;
+            color: white;
+            padding: 6px 18px;
+            border-radius: 30px;
+            font-size: 14px;
+            font-weight: bold;
+            margin-top: 5px;
+        }
+        @media (max-width: 480px) {
+            .success-container {
+                margin: 20px;
+                padding: 25px;
+            }
+            .order-details .detail-row {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 4px;
+            }
+            .order-details .value {
+                text-align: left;
+            }
+            .btn-group {
+                flex-direction: column;
+            }
+            .btn-group a {
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header class="navbar">
+    <div class="logo">amazon.in</div>
+    <nav>
+        <a href="/">Home</a>
+        <a href="/cart">Cart 🛒 <span id="cart-count">0</span></a>
+        <a href="/orders">My Orders</a>
+        <a href="#" onclick="logoutUser()" style="color:#ff9900;font-weight:bold;">Logout</a>
+    </nav>
+</header>
+
+<div class="success-container">
+
+    <div class="success-icon">✅</div>
+    <h1>Order Placed Successfully!</h1>
+    <p class="sub-text">Thank you for shopping with us. Your order has been confirmed.</p>
+
+    <div class="order-id-badge">🆔 Order #{{ order[0] }}</div>
+
+    <div class="order-details">
+
+        <div class="detail-row">
+            <span class="label">👤 Customer Name</span>
+            <span class="value">{{ order[1] }}</span>
+        </div>
+
+        <div class="detail-row">
+            <span class="label">📞 Mobile Number</span>
+            <span class="value">{{ order[2] }}</span>
+        </div>
+
+        <div class="detail-row">
+            <span class="label">📍 Delivery Address</span>
+            <span class="value">{{ order[3] }}</span>
+        </div>
+
+        <div class="detail-row">
+            <span class="label">💳 Payment Method</span>
+            <span class="value">{{ order[4] }}</span>
+        </div>
+
+        <div class="detail-row">
+            <span class="label">💰 Total Amount</span>
+            <span class="value total">₹{{ order[5] }}</span>
+        </div>
+
+        <div class="detail-row">
+            <span class="label">📅 Order Date</span>
+            <span class="value">{{ order[6].strftime('%d-%b-%Y %I:%M %p') if order[6] else 'N/A' }}</span>
+        </div>
+
+        <div class="detail-row">
+            <span class="label">📦 Order Status</span>
+            <span class="value" style="color:#28a745;font-weight:bold;">{{ order[7] if order[7] else 'Pending' }}</span>
+        </div>
+
+    </div>
+
+    <div class="btn-group">
+        <a href="/" class="btn-primary">🛍️ Continue Shopping</a>
+        <a href="/orders" class="btn-outline">📦 View My Orders</a>
+        <a href="/download_invoice/{{ order[0] }}" class="btn-success">📄 Download Invoice (PDF)</a>
+    </div>
+
+</div>
+
+<footer><p>© 2026 Amazon Clone</p></footer>
+
+<script>
+function logoutUser(){
+    localStorage.removeItem("cart");
+    window.location.href = "/logout";
+}
+
+function updateCartCount(){
+    let cart = JSON.parse(localStorage.getItem("cart")) || [];
+    document.getElementById("cart-count").innerHTML = cart.length;
+}
+updateCartCount();
+</script>
+
+</body>
+</html>

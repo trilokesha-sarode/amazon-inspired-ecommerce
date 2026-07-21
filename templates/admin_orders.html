@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin - All Orders</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <style>
+        body {
+            background: #f4f4f4;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        h2 {
+            color: #232f3e;
+            border-bottom: 2px solid #ff9900;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th {
+            background: #232f3e;
+            color: white;
+            padding: 12px 10px;
+            text-align: center;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: center;
+            vertical-align: middle;
+            font-size: 14px;
+        }
+        .badge {
+            font-size: 13px;
+            padding: 6px 12px;
+            border-radius: 20px;
+        }
+        .btn-sm {
+            margin: 2px;
+        }
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            color: #0066c0;
+            text-decoration: none;
+        }
+        .back-link:hover {
+            text-decoration: underline;
+        }
+        .empty-row td {
+            padding: 30px;
+            color: #888;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <h2><i class="bi bi-bag-check"></i> All Orders</h2>
+
+    <div class="table-responsive">
+        <table class="table table-bordered table-hover">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Customer</th>
+                    <th>Mobile</th>
+                    <th>Total</th>
+                    <th>Payment</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if orders %}
+                    {% for order in orders %}
+                    <tr>
+                        <td>{{ order[0] }}</td>
+                        <td>{{ order[1] }}</td>
+                        <td>{{ order[2] }}</td>
+                        <td>₹{{ order[3] }}</td>
+                        <td>{{ order[4] }}</td>
+                        <td>
+                            <!-- ✅ Updated Status Column with Emojis -->
+                            {% if order[6] == "Pending" %}
+                                <span class="badge bg-warning text-dark">🟡 Pending</span>
+                            {% elif order[6] == "Accepted" %}
+                                <span class="badge bg-success">🟢 Accepted</span>
+                            {% elif order[6] == "Packed" %}
+                                <span class="badge bg-primary">📦 Packed</span>
+                            {% elif order[6] == "Shipped" %}
+                                <span class="badge bg-info text-dark">🚚 Shipped</span>
+                            {% elif order[6] == "Delivered" %}
+                                <span class="badge bg-dark">✅ Delivered</span>
+                            {% elif order[6] == "Rejected" %}
+                                <span class="badge bg-danger">❌ Rejected</span>
+                            {% else %}
+                                <span class="badge bg-secondary">{{ order[6] }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if order[6] == "Pending" %}
+                                <a href="/accept_order/{{ order[0] }}" class="btn btn-success btn-sm">
+                                    <i class="bi bi-check-circle"></i> Accept
+                                </a>
+                                <a href="/reject_order/{{ order[0] }}" class="btn btn-danger btn-sm">
+                                    <i class="bi bi-x-circle"></i> Reject
+                                </a>
+                            {% elif order[6] == "Accepted" %}
+                                <a href="/pack_order/{{ order[0] }}" class="btn btn-primary btn-sm">
+                                    📦 Pack
+                                </a>
+                            {% elif order[6] == "Packed" %}
+                                <a href="/ship_order/{{ order[0] }}" class="btn btn-info btn-sm">
+                                    🚚 Ship
+                                </a>
+                            {% elif order[6] == "Shipped" %}
+                                <a href="/deliver_order/{{ order[0] }}" class="btn btn-dark btn-sm">
+                                    ✅ Deliver
+                                </a>
+                            {% elif order[6] == "Delivered" %}
+                                <span class="badge bg-success">✔ Completed</span>
+                            {% elif order[6] == "Rejected" %}
+                                <span class="badge bg-danger">❌ Rejected</span>
+                            {% else %}
+                                <span class="badge bg-secondary">No Action</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr class="empty-row">
+                        <td colspan="7">📭 No orders found.</td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+
+    <a href="/admin" class="back-link"><i class="bi bi-arrow-left"></i> Back to Admin Panel</a>
+
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

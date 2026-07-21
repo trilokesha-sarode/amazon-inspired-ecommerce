@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout - Amazon</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='amazon.css') }}">
+    <style>
+        .checkout-container {
+            max-width: 700px;
+            margin: 40px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        .checkout-container h2 {
+            margin-top: 0;
+            color: #111;
+        }
+        .checkout-container label {
+            display: block;
+            margin: 15px 0 5px;
+            font-weight: bold;
+        }
+        .checkout-container input,
+        .checkout-container select,
+        .checkout-container textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 14px;
+        }
+        .checkout-container textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+        .total-display {
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+            color: #B12704;
+        }
+        .checkout-container button {
+            background: #ff9900;
+            color: white;
+            border: none;
+            padding: 14px;
+            width: 100%;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .checkout-container button:hover {
+            background: #e68a00;
+        }
+        .back-link {
+            display: inline-block;
+            margin-top: 15px;
+            color: #0066c0;
+            text-decoration: none;
+        }
+        .back-link:hover {
+            text-decoration: underline;
+        }
+        
+        /* ✅ Cart Preview with Images */
+        .cart-items-preview {
+            background: #f5f5f5;
+            padding: 10px;
+            border-radius: 6px;
+            margin: 10px 0;
+        }
+        .cart-items-preview .item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 8px 0;
+            border-bottom: 1px solid #ddd;
+        }
+        .cart-items-preview .item:last-child {
+            border-bottom: none;
+        }
+        .cart-items-preview .item img {
+            width: 60px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+        }
+        .cart-items-preview .item .info {
+            flex: 1;
+        }
+        .cart-items-preview .item .info .name {
+            font-weight: bold;
+        }
+        .cart-items-preview .item .info .qty-price {
+            color: #555;
+            font-size: 14px;
+        }
+        .cart-items-preview .item .total-price {
+            font-weight: bold;
+            color: #B12704;
+        }
+    </style>
+</head>
+<body>
+
+<header class="navbar">
+    <div class="logo">amazon.in</div>
+    <nav>
+        <a href="/">Home</a>
+        <a href="/cart">Cart 🛒 <span id="cart-count">0</span></a>
+        <a href="/orders">My Orders</a>
+        <a href="#" onclick="logoutUser()" style="color:#ff9900;font-weight:bold;">Logout</a>
+    </nav>
+</header>
+
+<div class="checkout-container">
+
+    <h2>📦 Checkout</h2>
+
+    <div class="cart-items-preview" id="cartPreview"></div>
+
+    <div class="total-display" id="totalDisplay">₹0.00</div>
+
+    <form action="/place_order" method="POST" id="checkoutForm">
+
+        <label for="customer_name">👤 Full Name</label>
+        <input type="text" name="customer_name" id="customer_name" required>
+
+        <label for="mobile">📞 Mobile Number</label>
+        <input type="tel" name="mobile" id="mobile" required>
+
+        <label for="address">📍 Delivery Address</label>
+        <textarea name="address" id="address" required></textarea>
+
+        <label for="payment_method">💳 Payment Method</label>
+        <select name="payment_method" id="payment_method" required>
+            <option value="Cash on Delivery">Cash on Delivery</option>
+            <option value="UPI">UPI</option>
+            <option value="Credit Card">Credit Card</option>
+            <option value="Debit Card">Debit Card</option>
+            <option value="Net Banking">Net Banking</option>
+        </select>
+
+        <input type="hidden" name="total_amount" id="totalAmount" value="0">
+        <input type="hidden" name="cart_items" id="cartItems" value="[]">
+
+        <button type="submit">✅ Place Order</button>
+
+    </form>
+
+    <a href="/cart" class="back-link">← Back to Cart</a>
+
+</div>
+
+<footer><p>© 2026 Amazon Clone</p></footer>
+
+<script>
+function logoutUser(){
+    localStorage.removeItem("cart");
+    window.location.href = "/logout";
+}
+
+function updateCartCount(){
+    let cart = JSON.parse(localStorage.getItem("cart")) || [];
+    document.getElementById("cart-count").innerHTML = cart.length;
+}
+updateCartCount();
+
+function loadCart() {
+    let cart = JSON.parse(localStorage.getItem("cart")) || [];
+    const preview = document.getElementById('cartPreview');
+    const totalDisplay = document.getElementById('totalDisplay');
+    const totalInput = document.getElementById('totalAmount');
+    const cartItemsInput = document.getElementById('cartItems');
+
+    if (cart.length === 0) {
+        preview.innerHTML = '<p style="color:#888;">Your cart is empty.</p>';
+        totalDisplay.innerHTML = '₹0.00';
+        totalInput.value = '0';
+        cartItemsInput.value = '[]';
+        return;
+    }
+
+    let html = '';
+    let total = 0;
+
+    cart.forEach(item => {
+        const itemTotal = item.price * item.qty;
+        total += itemTotal;
+        
+        // ✅ Image path – item.image मध्ये filename आहे
+        const imagePath = item.image ? `/static/images/${item.image}` : '/static/images/placeholder.jpg';
+        
+        html += `
+            <div class="item">
+                <img src="${imagePath}" alt="${item.name}">
+                <div class="info">
+                    <div class="name">${item.name}</div>
+                    <div class="qty-price">${item.qty} × ₹${item.price.toFixed(2)}</div>
+                </div>
+                <div class="total-price">₹${itemTotal.toFixed(2)}</div>
+            </div>
+        `;
+    });
+
+    preview.innerHTML = html;
+    totalDisplay.innerHTML = `₹${total.toFixed(2)}`;
+    totalInput.value = total.toFixed(2);
+    cartItemsInput.value = JSON.stringify(cart);
+}
+
+document.getElementById('checkoutForm').addEventListener('submit', function(e) {
+    const totalInput = document.getElementById('totalAmount');
+    const total = parseFloat(totalInput.value) || 0;
+
+    if (total <= 0) {
+        alert('Your cart is empty or total is ₹0. Please add items to cart.');
+        e.preventDefault();
+        return;
+    }
+
+    // Order placed नंतर cart clear करा
+    localStorage.removeItem('cart');
+});
+
+window.onload = function() {
+    loadCart();
+};
+</script>
+
+</body>
+</html>

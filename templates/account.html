@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Account - Amazon</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='amazon.css') }}">
+    <style>
+        .account-container {
+            max-width: 700px;
+            margin: 40px auto;
+            background: white;
+            padding: 35px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        .account-container h2 {
+            margin-top: 0;
+            color: #111;
+            border-bottom: 2px solid #ff9900;
+            padding-bottom: 12px;
+        }
+        .profile-icon {
+            text-align: center;
+            font-size: 80px;
+            margin: 10px 0;
+        }
+        .profile-icon span {
+            background: #232f3e;
+            color: white;
+            padding: 20px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+        .account-card {
+            background: #f9f9f9;
+            padding: 20px 25px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+        .account-card .row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .account-card .row:last-child {
+            border-bottom: none;
+        }
+        .account-card .label {
+            font-weight: bold;
+            color: #333;
+        }
+        .account-card .value {
+            color: #555;
+        }
+        .account-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        .account-actions a {
+            padding: 10px 24px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+        .btn-edit {
+            background: #ff9900;
+            color: white;
+        }
+        .btn-edit:hover {
+            background: #e68a00;
+        }
+        .btn-orders {
+            background: #232f3e;
+            color: white;
+        }
+        .btn-orders:hover {
+            background: #1a2533;
+        }
+        .btn-logout {
+            background: #dc3545;
+            color: white;
+        }
+        .btn-logout:hover {
+            background: #c82333;
+        }
+        .empty-msg {
+            color: #888;
+            text-align: center;
+            padding: 20px;
+            font-size: 18px;
+        }
+        @media (max-width: 600px) {
+            .account-container {
+                padding: 20px;
+                margin: 15px;
+            }
+            .account-card .row {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 4px;
+            }
+            .account-actions {
+                flex-direction: column;
+            }
+            .account-actions a {
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header class="navbar">
+    <div class="logo">amazon.in</div>
+    <nav>
+        <a href="/">Home</a>
+        <a href="/cart">Cart 🛒 <span id="cart-count">0</span></a>
+        <a href="/orders">My Orders</a>
+        <a href="#" onclick="logoutUser()" style="color:#ff9900;font-weight:bold;">Logout</a>
+    </nav>
+</header>
+
+<div class="account-container">
+
+    <div class="profile-icon">
+        <span>👤</span>
+    </div>
+
+    <h2>My Account</h2>
+
+    <!-- ✅ Account Details -->
+    <div class="account-card">
+        <div class="row">
+            <span class="label">👤 Full Name</span>
+            <span class="value">{{ user.name if user else 'Guest User' }}</span>
+        </div>
+        <div class="row">
+            <span class="label">📧 Email</span>
+            <span class="value">{{ user.email if user else 'guest@example.com' }}</span>
+        </div>
+        <div class="row">
+            <span class="label">📞 Mobile</span>
+            <span class="value">{{ user.mobile if user and user.mobile else 'Not provided' }}</span>
+        </div>
+        <div class="row">
+            <span class="label">📍 Address</span>
+            <span class="value">{{ user.address if user and user.address else 'Not provided' }}</span>
+        </div>
+        <div class="row">
+            <span class="label">📅 Member Since</span>
+            <span class="value">{{ user.created_at.strftime('%d-%b-%Y') if user and user.created_at else 'N/A' }}</span>
+        </div>
+    </div>
+
+    <!-- ✅ Account Actions -->
+    <div class="account-actions">
+        <a href="/edit_account" class="btn-edit">✏️ Edit Profile</a>   <!-- ✅ Edit Profile Link -->
+        <a href="/orders" class="btn-orders">📋 My Orders</a>
+        <a href="#" onclick="logoutUser()" class="btn-logout">🚪 Logout</a>
+    </div>
+
+</div>
+
+<footer><p>© 2026 Amazon Clone</p></footer>
+
+<script>
+function logoutUser(){
+    localStorage.removeItem("cart");
+    window.location.href = "/logout";
+}
+
+function updateCartCount(){
+    let cart = JSON.parse(localStorage.getItem("cart")) || [];
+    document.getElementById("cart-count").innerHTML = cart.length;
+}
+updateCartCount();
+</script>
+
+</body>
+</html>

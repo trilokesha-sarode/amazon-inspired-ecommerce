@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order #{{ order[0] }} - Amazon</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='amazon.css') }}">
+    <style>
+        .detail-container {
+            max-width: 700px;
+            margin: 40px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        .detail-container h2 {
+            margin-top: 0;
+            color: #111;
+            border-bottom: 2px solid #ff9900;
+            padding-bottom: 10px;
+        }
+        .order-info {
+            background: #f9f9f9;
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+        .order-info .row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .order-info .row:last-child {
+            border-bottom: none;
+        }
+        .order-info .label {
+            font-weight: bold;
+            color: #333;
+        }
+        .order-info .value {
+            color: #555;
+            text-align: right;
+        }
+        .items-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+        .items-table th {
+            background: #232f3e;
+            color: white;
+            padding: 10px;
+            text-align: left;
+        }
+        .items-table td {
+            padding: 10px;
+            border-bottom: 1px solid #ddd;
+        }
+        .items-table .total-row {
+            font-weight: bold;
+            background: #ff9900;
+            color: white;
+        }
+        .items-table .total-row td {
+            padding: 12px;
+        }
+        .back-link {
+            display: inline-block;
+            margin-top: 15px;
+            color: #0066c0;
+            text-decoration: none;
+        }
+        .back-link:hover {
+            text-decoration: underline;
+        }
+        .status-badge {
+            padding: 4px 16px;
+            border-radius: 30px;
+            font-size: 14px;
+            font-weight: bold;
+            display: inline-block;
+        }
+        .status-badge.pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+        .status-badge.completed {
+            background: #d4edda;
+            color: #155724;
+        }
+        .status-badge.cancelled {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        @media (max-width: 600px) {
+            .detail-container {
+                padding: 15px;
+                margin: 15px;
+            }
+            .order-info .row {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 4px;
+            }
+            .order-info .value {
+                text-align: left;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header class="navbar">
+    <div class="logo">amazon.in</div>
+    <nav>
+        <a href="/">Home</a>
+        <a href="/cart">Cart 🛒 <span id="cart-count">0</span></a>
+        <a href="/orders">My Orders</a>
+        <a href="#" onclick="logoutUser()" style="color:#ff9900;font-weight:bold;">Logout</a>
+    </nav>
+</header>
+
+<div class="detail-container">
+
+    <h2>📋 Order Details</h2>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-bottom:10px;">
+        <span style="font-size:18px;font-weight:bold;">🆔 Order #{{ order[0] }}</span>
+        <span class="status-badge 
+            {% if order[7] == 'Cancelled' %}cancelled
+            {% elif order[7] == 'Completed' %}completed
+            {% else %}pending{% endif %}">
+            {{ order[7] if order[7] else 'Pending' }}
+        </span>
+    </div>
+
+    <div class="order-info">
+        <div class="row">
+            <span class="label">👤 Customer</span>
+            <span class="value">{{ order[1] }}</span>
+        </div>
+        <div class="row">
+            <span class="label">📞 Mobile</span>
+            <span class="value">{{ order[2] }}</span>
+        </div>
+        <div class="row">
+            <span class="label">📍 Address</span>
+            <span class="value">{{ order[3] }}</span>
+        </div>
+        <div class="row">
+            <span class="label">💳 Payment</span>
+            <span class="value">{{ order[4] }}</span>
+        </div>
+        <div class="row">
+            <span class="label">📅 Date</span>
+            <span class="value">{{ order[6].strftime('%d-%b-%Y %I:%M %p') if order[6] else 'N/A' }}</span>
+        </div>
+    </div>
+
+    <h3 style="margin:20px 0 10px;">🛒 Items</h3>
+
+    <table class="items-table">
+        <thead>
+            <tr>
+                <th>Product</th>
+                <th>Price</th>
+                <th>Qty</th>
+                <th>Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in items %}
+            <tr>
+                <td>{{ item[0] }}</td>
+                <td>₹{{ item[1] }}</td>
+                <td>{{ item[2] }}</td>
+                <td>₹{{ (item[1] * item[2]) | round(2) }}</td>
+            </tr>
+            {% endfor %}
+            <tr class="total-row">
+                <td colspan="3" style="text-align:right;font-weight:bold;">Grand Total</td>
+                <td style="font-weight:bold;">₹{{ order[5] }}</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:20px;">
+        <a href="/orders" class="back-link">← Back to Orders</a>
+        <a href="/download_invoice/{{ order[0] }}" style="background:#28a745;color:white;padding:10px 24px;border-radius:6px;text-decoration:none;font-weight:bold;">
+            📄 Download Invoice (PDF)
+        </a>
+        {% if order[7] != 'Cancelled' and order[7] != 'Completed' %}
+            <a href="/cancel_order/{{ order[0] }}" 
+               style="background:#dc3545;color:white;padding:10px 24px;border-radius:6px;text-decoration:none;font-weight:bold;"
+               onclick="return confirm('Are you sure you want to cancel this order?')">
+               ❌ Cancel Order
+            </a>
+        {% endif %}
+    </div>
+
+</div>
+
+<footer><p>© 2026 Amazon Clone</p></footer>
+
+<script>
+function logoutUser(){
+    localStorage.removeItem("cart");
+    window.location.href = "/logout";
+}
+
+function updateCartCount(){
+    let cart = JSON.parse(localStorage.getItem("cart")) || [];
+    document.getElementById("cart-count").innerHTML = cart.length;
+}
+updateCartCount();
+</script>
+
+</body>
+</html>
