@@ -237,8 +237,16 @@ function addToCart(){
     alert("✅ Added to Cart");
 }
 
+// ✅ Updated buyNow with product status check
 function buyNow(){
-    // addToCart हे आधीच stock check करते, त्यामुळे सुरक्षित
+
+    let status = "{{ product[7] }}";
+
+    if(status == "Not Available"){
+        alert("❌ Product Not Available");
+        return;
+    }
+
     addToCart();
     window.location = "/checkout";
 }

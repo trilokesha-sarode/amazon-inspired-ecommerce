@@ -226,44 +226,50 @@
             color: #444;
         }
 
+        /* ✅ New Action Buttons Styles */
         .action-buttons {
             display: flex;
             justify-content: center;
             align-items: center;
-            gap: 10px;
-            flex-wrap: wrap;
+            gap: 8px;
+            white-space: nowrap;
+        }
+
+        .action-buttons a {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            height: 34px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
         }
 
         .edit-btn {
-            background: #007bff;
-            color: white;
-            padding: 8px 18px;
-            text-decoration: none;
-            border-radius: 5px;
-            font-size: 13px;
-            font-weight: 500;
-            transition: background 0.2s;
-            display: inline-block;
-        }
-
-        .edit-btn:hover {
-            background: #0056b3;
+            background: #0d6efd;
+            color: #fff;
+            padding: 0 14px;
         }
 
         .delete-btn {
             background: #dc3545;
-            color: white;
-            padding: 8px 18px;
-            text-decoration: none;
-            border-radius: 5px;
-            font-size: 13px;
-            font-weight: 500;
-            transition: background 0.2s;
-            display: inline-block;
+            color: #fff;
+            padding: 0 14px;
         }
 
-        .delete-btn:hover {
-            background: #a71d2a;
+        .status-btn {
+            padding: 0 14px;
+            color: #fff;
+        }
+
+        .status-available {
+            background: #198754;
+        }
+
+        .status-unavailable {
+            background: #ffc107;
+            color: #000;
         }
 
         .empty-row td {
@@ -298,13 +304,15 @@
             }
 
             .action-buttons {
-                flex-direction: column;
-                gap: 6px;
+                flex-wrap: wrap;
+                gap: 4px;
             }
 
             .edit-btn,
-            .delete-btn {
-                padding: 6px 12px;
+            .delete-btn,
+            .status-btn {
+                padding: 0 10px;
+                height: 30px;
                 font-size: 11px;
             }
 
@@ -423,7 +431,7 @@
         {% endwith %}
 
         <!-- ════════════════════════════════════════════════ -->
-        <!--  STORE TOGGLE BUTTON (NEW)                      -->
+        <!--  STORE TOGGLE BUTTON                            -->
         <!-- ════════════════════════════════════════════════ -->
         <div style="margin-bottom:20px;">
             {% if store_status == "Open" %}
@@ -466,7 +474,59 @@
         <!-- ════════════════════════════════════════════════ -->
         <!--  PRODUCT LIST                                  -->
         <!-- ════════════════════════════════════════════════ -->
-        <h2>📋 All Products</h2>
+
+        <!-- ✅ Search Box with Clear Button -->
+        <div style="display:flex;justify-content:space-between;align-items:center;margin:15px 0;">
+
+            <h2 style="margin:0;">📋 All Products</h2>
+
+            <div style="position:relative;">
+
+                <input
+                    type="text"
+                    id="searchProduct"
+                    placeholder="Search Product..."
+                    onkeyup="searchProduct()"
+                    style="
+                        width:260px;
+                        height:38px;
+                        padding-left:38px;
+                        padding-right:35px;
+                        border:1px solid #ccc;
+                        border-radius:25px;
+                        outline:none;
+                        font-size:14px;
+                    ">
+
+                <span style="
+                    position:absolute;
+                    left:14px;
+                    top:50%;
+                    transform:translateY(-50%);
+                    font-size:18px;
+                    color:#666;">
+                    🔍
+                </span>
+
+                <span
+                    id="clearBtn"
+                    onclick="clearSearch()"
+                    style="
+                        position:absolute;
+                        right:14px;
+                        top:50%;
+                        transform:translateY(-50%);
+                        cursor:pointer;
+                        font-size:18px;
+                        color:#999;
+                        display:none;
+                        line-height:1;">
+                    ✖
+                </span>
+
+            </div>
+
+        </div>
 
         <table>
 
@@ -479,6 +539,7 @@
                     <th>Qty</th>
                     <th>Category</th>
                     <th>Description</th>
+                    <th>Status</th>
                     <th>Action</th>
                 </tr>
             </thead>
@@ -504,6 +565,16 @@
 
                     <td class="description">{{ p[5] }}</td>
 
+                    <!-- Status Badge -->
+                    <td>
+                        {% if p[7] == "Available" %}
+                            <span class="badge bg-success">✅ Available</span>
+                        {% else %}
+                            <span class="badge bg-danger">❌ Not Available</span>
+                        {% endif %}
+                    </td>
+
+                    <!-- ✅ Updated Action Buttons -->
                     <td class="action-buttons">
 
                         <a href="/edit_product/{{ p[0] }}" class="edit-btn">
@@ -511,38 +582,100 @@
                         </a>
 
                         <a href="/delete_product/{{ p[0] }}"
-                        class="delete-btn"
-                        onclick="return confirm('🗑️ Delete this product?')">
-                        🗑️ Delete
-                    </a>
+                           class="delete-btn"
+                           onclick="return confirm('Delete this product?')">
+                            🗑 Delete
+                        </a>
 
-                </td>
+                        {% if p[7] == "Available" %}
 
-            </tr>
-            {% endfor %}
-            {% else %}
-            <tr class="empty-row">
-                <td colspan="8">📭 No products found. Add your first product above!</td>
-            </tr>
-            {% endif %}
-        </tbody>
+                        <a href="/product_status/{{ p[0] }}/Not Available"
+                           class="status-btn status-unavailable">
+                           ❌ Not Available
+                        </a>
 
-    </table>
+                        {% else %}
 
-</div>
+                        <a href="/product_status/{{ p[0] }}/Available"
+                           class="status-btn status-available">
+                           ✅ Available
+                        </a>
 
-<!-- Bootstrap JS -->
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+                        {% endif %}
 
-<script>
-    // Close button for flash messages
-    document.addEventListener('click', function(e) {
-        if (e.target.classList.contains('close-btn')) {
-            const msg = e.target.closest('.flash-message');
-            if (msg) msg.remove();
+                    </td>
+
+                </tr>
+                {% endfor %}
+                {% else %}
+                <tr class="empty-row">
+                    <td colspan="9">📭 No products found. Add your first product above!</td>
+                </tr>
+                {% endif %}
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // Close button for flash messages
+        document.addEventListener('click', function(e) {
+            if (e.target.classList.contains('close-btn')) {
+                const msg = e.target.closest('.flash-message');
+                if (msg) msg.remove();
+            }
+        });
+    </script>
+
+    <!-- ✅ Updated Search Functions with ID support -->
+    <script>
+        function searchProduct() {
+
+            let input = document.getElementById("searchProduct").value.toLowerCase();
+            let clearBtn = document.getElementById("clearBtn");
+
+            // Show/Hide clear button
+            if (input.length > 0) {
+                clearBtn.style.display = "block";
+            } else {
+                clearBtn.style.display = "none";
+            }
+
+            let table = document.querySelector("table");
+            let rows = table.getElementsByTagName("tr");
+
+            for (let i = 1; i < rows.length; i++) {
+
+                // Step 1: Add ID
+                let id = rows[i].cells[0].innerText.toLowerCase();
+                let name = rows[i].cells[2].innerText.toLowerCase();
+                let category = rows[i].cells[5].innerText.toLowerCase();
+
+                // Step 2: Updated condition to include ID
+                if (
+                    id.includes(input) ||
+                    name.includes(input) ||
+                    category.includes(input)
+                ) {
+                    rows[i].style.display = "";
+                } else {
+                    rows[i].style.display = "none";
+                }
+            }
         }
-    });
-</script>
+
+        function clearSearch() {
+
+            document.getElementById("searchProduct").value = "";
+            document.getElementById("clearBtn").style.display = "none";
+
+            searchProduct();
+        }
+    </script>
 
 </body>
 </html>

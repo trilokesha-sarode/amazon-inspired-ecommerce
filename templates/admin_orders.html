@@ -99,7 +99,7 @@
                         <td>₹{{ order[3] }}</td>
                         <td>{{ order[4] }}</td>
                         <td>
-                            <!-- ✅ Updated Status Column with Emojis -->
+                            <!-- Status Badges -->
                             {% if order[6] == "Pending" %}
                                 <span class="badge bg-warning text-dark">🟡 Pending</span>
                             {% elif order[6] == "Accepted" %}
@@ -117,32 +117,29 @@
                             {% endif %}
                         </td>
                         <td>
+                            <!-- ===== ✅ नवीन Action कोड ===== -->
                             {% if order[6] == "Pending" %}
-                                <a href="/accept_order/{{ order[0] }}" class="btn btn-success btn-sm">
-                                    <i class="bi bi-check-circle"></i> Accept
-                                </a>
-                                <a href="/reject_order/{{ order[0] }}" class="btn btn-danger btn-sm">
-                                    <i class="bi bi-x-circle"></i> Reject
-                                </a>
-                            {% elif order[6] == "Accepted" %}
                                 <a href="/pack_order/{{ order[0] }}" class="btn btn-primary btn-sm">
                                     📦 Pack
                                 </a>
+
                             {% elif order[6] == "Packed" %}
                                 <a href="/ship_order/{{ order[0] }}" class="btn btn-info btn-sm">
                                     🚚 Ship
                                 </a>
+
                             {% elif order[6] == "Shipped" %}
                                 <a href="/deliver_order/{{ order[0] }}" class="btn btn-dark btn-sm">
                                     ✅ Deliver
                                 </a>
+
                             {% elif order[6] == "Delivered" %}
                                 <span class="badge bg-success">✔ Completed</span>
-                            {% elif order[6] == "Rejected" %}
-                                <span class="badge bg-danger">❌ Rejected</span>
+
                             {% else %}
                                 <span class="badge bg-secondary">No Action</span>
                             {% endif %}
+                            <!-- ===== नवीन Action कोड संपला ===== -->
                         </td>
                     </tr>
                     {% endfor %}

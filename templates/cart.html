@@ -110,34 +110,49 @@ header{
     background:#cc0000;
 }
 
-.checkout{
-    background:#ff9900;
-    color:white;
-    border:none;
-    padding:12px 20px;
-    cursor:pointer;
-    border-radius:5px;
-    font-weight:bold;
-    font-size:16px;
+/* ✅ नवीन बटणांची शैली */
+.cart-buttons{
+    display:flex;
+    gap:15px;
+    margin-top:20px;
+    flex-wrap:wrap;
 }
 
-.checkout:hover{
+.cart-buttons a{
+    padding:12px 22px;
+    border-radius:6px;
+    text-decoration:none;
+    font-weight:bold;
+    transition:.3s;
+    display:inline-block;
+    text-align:center;
+}
+
+.checkout-btn{
+    background:#ff9900;
+    color:white;
+}
+
+.checkout-btn:hover{
     background:#e68a00;
 }
 
-.clear{
-    background:#555;
-    color:white;
-    border:none;
-    padding:12px 20px;
-    cursor:pointer;
-    margin-left:10px;
-    border-radius:5px;
-    font-size:16px;
+.home-btn{
+    background:#007bff;
+    color:#fff;
 }
 
-.clear:hover{
-    background:#444;
+.home-btn:hover{
+    background:#0056b3;
+}
+
+.clear-btn{
+    background:#dc3545;
+    color:white;
+}
+
+.clear-btn:hover{
+    background:#c82333;
 }
 
 .total{
@@ -152,6 +167,16 @@ header{
     padding:40px;
     color:#888;
     font-size:24px;
+}
+
+@media (max-width:600px){
+    .cart-buttons{
+        flex-direction:column;
+        align-items:stretch;
+    }
+    .cart-buttons a{
+        text-align:center;
+    }
 }
 
 </style>
@@ -174,13 +199,20 @@ header{
 
 <br>
 
-<button class="checkout" onclick="goToCheckout()">
-✅ Proceed To Checkout
-</button>
+<!-- ✅ नवीन बटणे – Proceed to Checkout आता function call करतो -->
+<div class="cart-buttons">
+    <a href="#" class="checkout-btn" onclick="proceedToCheckout(); return false;">
+        ✅ Proceed To Checkout
+    </a>
 
-<button class="clear" onclick="clearCart()">
-🗑️ Clear Cart
-</button>
+    <a href="/" class="home-btn">
+        🏠 Go To Home
+    </a>
+
+    <a href="#" class="clear-btn" onclick="clearCart(); return false;">
+        🗑️ Clear Cart
+    </a>
+</div>
 
 </div>
 
@@ -192,17 +224,6 @@ function getCart(){
 
 function saveCart(cart){
     localStorage.setItem("cart", JSON.stringify(cart));
-}
-
-function goToCheckout(){
-    let cart = getCart();
-
-    if(cart.length == 0){
-        alert("❌ Your cart is empty.");
-        return;
-    }
-
-    window.location.href = "/checkout";
 }
 
 function displayCart(){
@@ -217,19 +238,13 @@ function displayCart(){
             let subtotal = item.price * item.qty;
             total += subtotal;
 
-            // ✅ Stock status display
+            // Stock status display
             let stockStatus = '';
-            
-            // जर item मध्ये stock असेल आणि तो > 0 असेल
             if(item.stock !== undefined && item.stock !== null && item.stock > 0){
                 stockStatus = `<span class="stock-info">📦 Stock: ${item.stock}</span>`;
-            } 
-            // जर item मध्ये stock असेल आणि तो 0 असेल
-            else if(item.stock !== undefined && item.stock !== null && item.stock === 0){
+            } else if(item.stock !== undefined && item.stock !== null && item.stock === 0){
                 stockStatus = `<span class="out-of-stock">⚠️ Out of Stock</span>`;
-            }
-            // जर item मध्ये stock नसेल
-            else {
+            } else {
                 stockStatus = `<span class="stock-info">📦 Stock: Unlimited</span>`;
             }
 
@@ -283,7 +298,6 @@ function increaseQty(index){
     let cart = getCart();
     let item = cart[index];
 
-    // stock नसेल तर unlimited - वाढवू द्या
     if(item.stock === undefined || item.stock === null){
         item.qty++;
         saveCart(cart);
@@ -291,19 +305,16 @@ function increaseQty(index){
         return;
     }
 
-    // ✅ Out of stock check
     if(item.stock <= 0){
         alert("❌ This product is out of stock.");
         return;
     }
 
-    // ✅ Stock limit check
     if(item.qty >= item.stock){
         alert("❌ Only " + item.stock + " item(s) available in stock.");
         return;
     }
 
-    // ✅ Stock available असेल तर वाढवा
     item.qty++;
     saveCart(cart);
     displayCart();
@@ -344,7 +355,37 @@ function clearCart(){
     }
 }
 
-// ✅ Page load वर cart display करा
+// ✅ नवीन proceedToCheckout function – प्रत्येक product ची status तपासतो
+async function proceedToCheckout() {
+
+    const cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+    if (cart.length === 0) {
+        alert("❌ Your cart is empty.");
+        return;
+    }
+
+    for (const item of cart) {
+
+        try {
+            const response = await fetch(`/check_product/${item.id}`);
+            const data = await response.json();
+
+            if (data.status === "Not Available") {
+                alert(`❌ Product "${item.name}" is Not Available.`);
+                return;
+            }
+        } catch (error) {
+            alert("⚠️ Error checking product availability. Please try again.");
+            return;
+        }
+    }
+
+    // सर्व products Available असल्यास Checkout वर जा
+    window.location = "/checkout";
+}
+
+// Page load वर cart display
 displayCart();
 
 </script>

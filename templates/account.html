@@ -6,13 +6,15 @@
     <title>My Account - Amazon</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='amazon.css') }}">
     <style>
+        /* ✅ Updated container - wider and more premium */
         .account-container {
-            max-width: 700px;
+            max-width: 900px;
+            width: 90%;
             margin: 40px auto;
             background: white;
-            padding: 35px;
-            border-radius: 12px;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
         }
         .account-container h2 {
             margin-top: 0;
@@ -22,9 +24,51 @@
         }
         .profile-icon {
             text-align: center;
-            font-size: 80px;
             margin: 10px 0;
         }
+        
+        /* ✅ Profile wrapper with camera icon */
+        .profile-wrapper {
+            position: relative;
+            width: 170px;
+            margin: auto;
+        }
+
+        .profile-img {
+            width: 160px;
+            height: 160px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 6px solid #ff9900;
+            box-shadow: 0 10px 25px rgba(0,0,0,.25);
+            transition: 0.3s;
+        }
+        .profile-img:hover {
+            transform: scale(1.05);
+        }
+
+        .camera-btn {
+            position: absolute;
+            right: 10px;
+            bottom: 10px;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: #232f3e;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            border: 3px solid white;
+            font-size: 20px;
+            box-shadow: 0 4px 10px rgba(0,0,0,.3);
+            transition: 0.3s;
+        }
+        .camera-btn:hover {
+            background: #ff9900;
+        }
+
         .profile-icon span {
             background: #232f3e;
             color: white;
@@ -70,9 +114,19 @@
         .btn-edit {
             background: #ff9900;
             color: white;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
         }
         .btn-edit:hover {
             background: #e68a00;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 18px rgba(0,0,0,0.3);
         }
         .btn-orders {
             background: #232f3e;
@@ -94,10 +148,17 @@
             padding: 20px;
             font-size: 18px;
         }
+
+        /* Hide file input */
+        input[type="file"] {
+            display: none;
+        }
+
         @media (max-width: 600px) {
             .account-container {
                 padding: 20px;
                 margin: 15px;
+                width: 95%;
             }
             .account-card .row {
                 flex-direction: column;
@@ -127,13 +188,39 @@
 
 <div class="account-container">
 
+    <!-- Profile Icon with Camera Upload -->
     <div class="profile-icon">
-        <span>👤</span>
+
+        <div class="profile-wrapper">
+
+            <img src="{{ url_for('static', filename='profile_images/' ~ (user.profile_image if user and user.profile_image else 'default.png')) }}"
+                 class="profile-img"
+                 alt="Profile">
+
+            <form action="/upload_profile"
+                  method="POST"
+                  enctype="multipart/form-data">
+
+                <input type="file"
+                       id="profile_image"
+                       name="profile_image"
+                       accept="image/*"
+                       onchange="this.form.submit()"
+                       hidden>
+
+                <label for="profile_image" class="camera-btn">
+                    📷
+                </label>
+
+            </form>
+
+        </div>
+
     </div>
 
     <h2>My Account</h2>
 
-    <!-- ✅ Account Details -->
+    <!-- Account Details -->
     <div class="account-card">
         <div class="row">
             <span class="label">👤 Full Name</span>
@@ -157,9 +244,9 @@
         </div>
     </div>
 
-    <!-- ✅ Account Actions -->
+    <!-- Account Actions -->
     <div class="account-actions">
-        <a href="/edit_account" class="btn-edit">✏️ Edit Profile</a>   <!-- ✅ Edit Profile Link -->
+        <a href="/edit_account" class="btn-edit">✏️ Edit Profile</a>
         <a href="/orders" class="btn-orders">📋 My Orders</a>
         <a href="#" onclick="logoutUser()" class="btn-logout">🚪 Logout</a>
     </div>

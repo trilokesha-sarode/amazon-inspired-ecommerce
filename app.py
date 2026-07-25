@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, redirect, session, flash, send_file
+from flask import Flask, render_template, request, redirect, session, flash, send_file, jsonify
 from flask_mysqldb import MySQL
 import os
 import json
@@ -10,15 +10,20 @@ from reportlab.lib import colors
 from reportlab.lib.units import inch
 from reportlab.lib.enums import TA_CENTER, TA_RIGHT, TA_LEFT
 import io
+# ================= 5.1 ✅ secure_filename import =================
+from werkzeug.utils import secure_filename
 
 app = Flask(__name__)
 app.secret_key = "amazon123"
+
+# ================= UPLOAD FOLDERS =================
+app.config['UPLOAD_FOLDER'] = 'static/images'             # Product Images
+app.config['PROFILE_UPLOAD_FOLDER'] = 'static/profile_images'  # Profile Images
 
 app.config['MYSQL_HOST'] = 'localhost'
 app.config['MYSQL_USER'] = 'root'
 app.config['MYSQL_PASSWORD'] = ''
 app.config['MYSQL_DB'] = 'amazon'
-app.config['UPLOAD_FOLDER'] = 'static/images'
 
 mysql = MySQL(app)
 
@@ -165,11 +170,16 @@ def account():
 
     cur = mysql.connection.cursor()
     cur.execute("""
-        SELECT id, name, email, mobile, address, created_at
-        FROM users
-        WHERE id=%s
-    """, (user_id,))
-
+    SELECT id,
+           name,
+           email,
+           mobile,
+           address,
+           created_at,
+           profile_image
+    FROM users
+    WHERE id=%s
+""", (user_id,))
     row = cur.fetchone()
     cur.close()
 
@@ -178,13 +188,15 @@ def account():
         return redirect('/')
 
     user = {
-        "id": row[0],
-        "name": row[1],
-        "email": row[2],
-        "mobile": row[3],
-        "address": row[4],
-        "created_at": row[5]
-    }
+    "id": row[0],
+    "name": row[1],
+    "email": row[2],
+    "mobile": row[3],
+    "address": row[4],
+    "created_at": row[5],
+    "profile_image": row[6]
+}
+    
 
     return render_template("account.html", user=user)
 
@@ -340,10 +352,10 @@ def add_product():
 
     cur = mysql.connection.cursor()
     cur.execute("""
-        INSERT INTO products
-        (product_name, price, quantity, category, description, image)
-        VALUES(%s, %s, %s, %s, %s, %s)
-    """, (name, price, qty, category, description, filename))
+    INSERT INTO products
+    (product_name, price, quantity, category, description, image, status)
+    VALUES(%s, %s, %s, %s, %s, %s, 'Available')
+""", (name, price, qty, category, description, filename))
 
     mysql.connection.commit()
     cur.close()
@@ -648,25 +660,13 @@ def reject_order(order_id):
     return redirect('/admin_orders')
 
 
-# ================= PACK ORDER =================
+# ================= 🆕 PACK ORDER (UPDATED AS PER YOUR REQUEST) =================
 @app.route('/pack_order/<int:order_id>')
 def pack_order(order_id):
-    if 'user' not in session or session.get('role') != 'admin':
-        return redirect('/admin_login')
-
     cur = mysql.connection.cursor()
-
-    cur.execute("""
-        UPDATE orders
-        SET status='Packed'
-        WHERE id=%s
-    """, (order_id,))
-
+    cur.execute("UPDATE orders SET status='Packed' WHERE id=%s", (order_id,))
     mysql.connection.commit()
     cur.close()
-
-    flash("Order Packed Successfully", "success")
-
     return redirect('/admin_orders')
 
 
@@ -712,6 +712,40 @@ def deliver_order(order_id):
     flash("Order Delivered Successfully", "success")
 
     return redirect('/admin_orders')
+
+
+# ================= 🆕 PRODUCT STATUS TOGGLE (NEW) =================
+@app.route("/product_status/<int:id>/<status>")
+def product_status(id, status):
+    if 'user' not in session or session.get('role') != 'admin':
+        return redirect('/admin_login')
+
+    cur = mysql.connection.cursor()
+
+    cur.execute(
+        "UPDATE products SET status=%s WHERE id=%s",
+        (status, id)
+    )
+
+    mysql.connection.commit()
+    cur.close()
+
+    flash("Product status updated successfully.", "success")
+    return redirect('/admin')
+
+
+# ================= ✅ CHECK PRODUCT STATUS (FOR CART) =================
+@app.route("/check_product/<int:id>")
+def check_product(id):
+    cur = mysql.connection.cursor()
+    cur.execute("SELECT status FROM products WHERE id=%s", (id,))
+    product = cur.fetchone()
+    cur.close()
+
+    if product:
+        return jsonify({"status": product[0]})
+
+    return jsonify({"status": "Not Available"})
 
 
 # ================= TOGGLE STORE =================
@@ -981,6 +1015,41 @@ def download_invoice(order_id):
                      as_attachment=True,
                      download_name=f"Invoice_{order[0]}.pdf",
                      mimetype='application/pdf')
+
+
+# ================= 5.2 ✅ UPLOAD PROFILE PHOTO =================
+@app.route("/upload_profile", methods=["POST"])
+def upload_profile():
+
+    if 'user' not in session:
+        return redirect('/login')
+
+    file = request.files.get("profile_image")
+
+    if file and file.filename != "":
+
+        filename = secure_filename(file.filename)
+
+        # Ensure profile folder exists
+        os.makedirs(app.config['PROFILE_UPLOAD_FOLDER'], exist_ok=True)
+
+        file.save(os.path.join(app.config['PROFILE_UPLOAD_FOLDER'], filename))
+
+        cur = mysql.connection.cursor()
+
+        cur.execute(
+            "UPDATE users SET profile_image=%s WHERE email=%s",
+            (filename, session['user_email'])  # वापरकर्त्याच्या email ने update
+        )
+
+        mysql.connection.commit()
+        cur.close()
+
+        flash("✅ Profile photo updated successfully!", "success")
+    else:
+        flash("❌ No file selected or invalid file.", "danger")
+
+    return redirect('/account')
 
 
 # ================= RUN =================
